@@ -37,11 +37,12 @@ export function ActivityCharts({ payload }: { payload: DashboardPayload }) {
       />
       <ChartPanel
         title="Active wallets"
-        subtitle={`Distinct wallets ${active.size === 'hour' ? 'per hour' : 'per day'}; distinct counts are never summed across ${active.size === 'hour' ? 'hours' : 'days'}`}
+        subtitle={`Unique wallets per ${active.size === 'hour' ? 'hour' : 'day'} (UTC)`}
         rows={active.rows}
         size={active.size}
         kind="count"
-        summary={`${formatInteger(kpis?.activeWallets ?? 0)} distinct in window`}
+        variant={payload.window === 'all' ? 'line' : 'bar'}
+        summary={`${formatInteger(kpis?.activeWallets ?? 0)} unique in period`}
       />
       <ChartPanel
         title="Protocol fees"

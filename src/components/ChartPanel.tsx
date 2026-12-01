@@ -93,6 +93,7 @@ export const ChartPanel = memo(function ChartPanel({
   rows,
   size,
   kind,
+  variant = 'bar',
   showFailed = false,
   summary,
 }: {
@@ -101,6 +102,7 @@ export const ChartPanel = memo(function ChartPanel({
   rows: ChartRow[];
   size: BinSize;
   kind: ValueKind;
+  variant?: 'bar' | 'line';
   showFailed?: boolean;
   summary: string;
 }) {
@@ -161,20 +163,32 @@ export const ChartPanel = memo(function ChartPanel({
               axisLine={false}
             />
             <Tooltip
-              cursor={{ fill: 'var(--chart-cursor)' }}
+              cursor={variant === 'line' ? { stroke: 'var(--chart-axis)' } : { fill: 'var(--chart-cursor)' }}
               isAnimationActive={false}
               content={<ChartTooltip size={size} kind={kind} showFailed={showFailed} />}
             />
-            <Bar
-              dataKey="plotted"
-              name={title}
-              fill="var(--series-v1)"
-              stroke="var(--surface)"
-              strokeWidth={1}
-              maxBarSize={24}
-              radius={[4, 4, 0, 0]}
-              isAnimationActive={false}
-            />
+            {variant === 'line' ? (
+              <Line
+                dataKey="plotted"
+                name={title}
+                type="linear"
+                stroke="var(--series-v1)"
+                strokeWidth={1.5}
+                dot={data.length === 1 && !empty}
+                isAnimationActive={false}
+              />
+            ) : (
+              <Bar
+                dataKey="plotted"
+                name={title}
+                fill="var(--series-v1)"
+                stroke="var(--surface)"
+                strokeWidth={1}
+                maxBarSize={24}
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
+              />
+            )}
             {showFailed ? (
               <Line
                 dataKey="failed"
