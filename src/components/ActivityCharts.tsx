@@ -1,4 +1,3 @@
-import { Clock3 } from 'lucide-react';
 import { useMemo } from 'react';
 import type { DashboardPayload } from '../types/dashboard';
 import { chartRows, kpisFor, scopeForVersion, type BinSize } from '../app/selectors';
@@ -20,7 +19,7 @@ export function ActivityCharts({ payload }: { payload: DashboardPayload }) {
     <section className="dashboardSection" aria-labelledby="charts-title">
       <div className="sectionHeading">
         <h2 className="sectionTitle" id="charts-title">Activity over time</h2>
-        <span className="sectionContext"><Clock3 size={14} aria-hidden="true" /> All times UTC</span>
+        <span className="sectionContext">All times UTC</span>
       </div>
       <div className="chartsGrid">
         <ChartPanel
@@ -46,7 +45,7 @@ export function ActivityCharts({ payload }: { payload: DashboardPayload }) {
         <ChartPanel
           title="Wallets created"
           subtitle={PER[created.size]}
-          color="teal"
+          color="violet"
           rows={created.rows}
           size={created.size}
           kind="count"
@@ -55,7 +54,7 @@ export function ActivityCharts({ payload }: { payload: DashboardPayload }) {
         <ChartPanel
           title="Protocol fees"
           subtitle={`SOL paid to the treasury · ${PER[fees.size].toLowerCase()}`}
-          color="amber"
+          color="blue"
           rows={fees.rows}
           size={fees.size}
           kind="lamports"

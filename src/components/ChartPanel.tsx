@@ -1,5 +1,5 @@
-import { ChevronDown, Table2 } from 'lucide-react';
-import { memo, useId, useMemo } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { memo, useMemo } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { BinSize, ChartRow } from '../app/selectors';
 import { exactLamports, formatInteger, formatLamports, formatSolAxis } from '../lib/format';
@@ -104,12 +104,11 @@ export const ChartPanel = memo(function ChartPanel({
   rows: ChartRow[];
   size: BinSize;
   kind: ValueKind;
-  color: string;
+  color: 'violet' | 'blue';
   variant?: 'bar' | 'line';
   showFailed?: boolean;
   summary: string;
 }) {
-  const gradientId = useId();
   const max = useMemo(
     () => Math.max(0, ...rows.map((row) => Math.max(row.total, showFailed ? row.failed : 0))),
     [rows, showFailed],
@@ -139,13 +138,7 @@ export const ChartPanel = memo(function ChartPanel({
         {empty ? <p className="chartEmpty">No activity in this window</p> : null}
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
           <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop stopColor="var(--metric-fill)" />
-                <stop offset="100%" stopColor="var(--metric-fill)" stopOpacity={0.48} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="bucket"
               ticks={xTicks(rows)}
@@ -185,9 +178,9 @@ export const ChartPanel = memo(function ChartPanel({
               <Bar
                 dataKey="plotted"
                 name={title}
-                fill={`url(#${gradientId})`}
+                fill="var(--metric-fill)"
                 maxBarSize={26}
-                radius={[4, 4, 0, 0]}
+                radius={[2, 2, 0, 0]}
                 isAnimationActive={false}
               />
             )}
@@ -206,35 +199,37 @@ export const ChartPanel = memo(function ChartPanel({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      {showFailed ? (
-        <ul className="chartLegend" aria-label="Legend">
-          <li><i className="seriesSwatch seriesSwatch-metric" aria-hidden="true" />Total</li>
-          <li><i className="seriesSwatch seriesSwatch-failed seriesSwatch-line" aria-hidden="true" />Failed</li>
-        </ul>
-      ) : null}
-      <details className="chartTable">
-        <summary><Table2 size={14} aria-hidden="true" /> Data table <ChevronDown size={13} aria-hidden="true" /></summary>
-        <div className="tableWrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{size === 'hour' ? 'Hour (UTC)' : size === 'day' ? 'Day (UTC)' : size === 'week' ? 'Week of' : 'Month'}</th>
-                <th scope="col">Total</th>
-                {showFailed ? <th scope="col">Failed</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {[...rows].reverse().map((row) => (
-                <tr key={row.bucket}>
-                  <td>{formatBucket(row.bucket, size, true)}</td>
-                  <td className="num">{formatValue(row.total, kind)}</td>
-                  {showFailed ? <td className="num">{formatInteger(row.failed)}</td> : null}
+      <div className="chartFooter">
+        <details className="chartTable">
+          <summary>Data table <ChevronDown size={13} aria-hidden="true" /></summary>
+          <div className="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{size === 'hour' ? 'Hour (UTC)' : size === 'day' ? 'Day (UTC)' : size === 'week' ? 'Week of' : 'Month'}</th>
+                  <th scope="col">Total</th>
+                  {showFailed ? <th scope="col">Failed</th> : null}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+              </thead>
+              <tbody>
+                {[...rows].reverse().map((row) => (
+                  <tr key={row.bucket}>
+                    <td>{formatBucket(row.bucket, size, true)}</td>
+                    <td className="num">{formatValue(row.total, kind)}</td>
+                    {showFailed ? <td className="num">{formatInteger(row.failed)}</td> : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {showFailed ? (
+          <ul className="chartLegend" aria-label="Legend">
+            <li><i className="seriesSwatch seriesSwatch-metric" aria-hidden="true" />Total</li>
+            <li><i className="seriesSwatch seriesSwatch-failed seriesSwatch-line" aria-hidden="true" />Failed</li>
+          </ul>
+        ) : null}
+      </div>
     </section>
   );
 });

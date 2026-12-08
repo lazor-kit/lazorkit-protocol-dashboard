@@ -1,4 +1,3 @@
-import { Activity, Coins, LockKeyhole, Wallet, WalletCards, WalletMinimal } from 'lucide-react';
 import type { DashboardPayload, Lamports } from '../types/dashboard';
 import {
   kpiDelta,
@@ -20,13 +19,13 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
 
   if (!entry) {
     return (
-      <section className="panel" aria-labelledby="overview-heading">
+      <section className="panel" aria-label="Overview">
         <p className="emptyLine">No figures for this selection.</p>
       </section>
     );
   }
   const { current, previous } = entry;
-  const deltaLabel = payload.window === 'all' ? 'All history' : previous ? previousLabel(payload.window) : undefined;
+  const deltaLabel = previous ? previousLabel(payload.window) : undefined;
   const successRate = ratio(current.txsOk, current.txs);
   const protocolErrorRate = ratio(current.failByClass.lazorkit ?? 0, current.txs);
   const passkeyShare = ratio(current.walletsCreatedPasskey, current.walletsCreated);
@@ -34,11 +33,9 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
   const averageFee = current.feeEvents > 0 ? fees / BigInt(current.feeEvents) : null;
 
   return (
-    <section className="kpiGrid" aria-labelledby="overview-heading">
+    <section className="kpiGrid" aria-label="Overview">
       <KpiCard
         label="Transactions"
-        icon={Activity}
-        color="violet"
         value={formatInteger(current.txs)}
         delta={kpiDelta(current.txs, previous?.txs)}
         deltaLabel={deltaLabel}
@@ -50,8 +47,6 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
       />
       <KpiCard
         label="Active wallets"
-        icon={Wallet}
-        color="blue"
         value={formatInteger(current.activeWallets)}
         delta={kpiDelta(current.activeWallets, previous?.activeWallets)}
         deltaLabel={deltaLabel}
@@ -59,8 +54,6 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
       />
       <KpiCard
         label="Wallets created"
-        icon={WalletMinimal}
-        color="teal"
         value={formatInteger(current.walletsCreated)}
         delta={kpiDelta(current.walletsCreated, previous?.walletsCreated)}
         deltaLabel={deltaLabel}
@@ -68,8 +61,6 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
       />
       <KpiCard
         label="Protocol fees"
-        icon={Coins}
-        color="amber"
         value={<Balance lamports={current.feeLamports} />}
         title={exactLamports(current.feeLamports)}
         delta={kpiDelta(Number(fees), previous ? Number(toBigInt(previous.feeLamports)) : null)}
@@ -96,15 +87,11 @@ export function ChainSnapshot({ payload, now }: { payload: DashboardPayload; now
       <div className="kpiGrid snapshotGrid">
         <KpiCard
           label="Wallets on chain"
-          icon={WalletCards}
-          color="blue"
           value={state.programs > 0 ? formatInteger(state.wallets) : '–'}
           sub={state.slot ? <>Wallet accounts at slot {formatInteger(state.slot)}</> : 'No snapshot yet'}
         />
         <KpiCard
           label="SOL in vaults"
-          icon={LockKeyhole}
-          color="violet"
           value={state.programs > 0 ? <Balance lamports={state.vaultLamports} /> : '–'}
           title={exactLamports(state.vaultLamports)}
           sub={state.programs > 0 ? `${formatInteger(state.fundedVaults)} funded wallet vaults · SOL only` : 'No snapshot yet'}
