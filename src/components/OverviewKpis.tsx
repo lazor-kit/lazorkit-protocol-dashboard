@@ -67,7 +67,7 @@ export function OverviewKpis({ payload }: { payload: DashboardPayload }) {
         deltaLabel={deltaLabel}
         sub={
           <>
-            {formatInteger(current.feeEvents)} fee payments
+            {formatInteger(current.feeEvents)} payments
             {averageFee !== null ? <> · avg {formatLamports(averageFee)}</> : null}
           </>
         }

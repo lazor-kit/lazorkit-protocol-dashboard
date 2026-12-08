@@ -521,7 +521,6 @@ code,
 }
 
 .segmented label:hover > span,
-
 .tabs button:hover {
   color: var(--text);
 }
@@ -900,7 +899,6 @@ code,
   gap: 3px;
   font-weight: 690;
 }
-
 
 .trend-up {
   color: var(--good-text);
@@ -1837,9 +1835,15 @@ tbody tr:hover td {
 }
 
 @media (max-width: 570px) {
+  .dashboard {
+    padding-inline: 14px;
+  }
+
   .dashboardHeader {
     align-items: stretch;
     flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 
   .headerDivider {
@@ -1848,13 +1852,19 @@ tbody tr:hover td {
 
   .publicControls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 44px;
     gap: 6px;
+  }
+
+  .publicControls .segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .segmented label > span {
     width: 100%;
-    padding-inline: 7px;
+    min-height: 36px;
+    padding-inline: 3px;
     font-size: 12px;
   }
 
@@ -1867,18 +1877,58 @@ tbody tr:hover td {
   }
 
   .selectControl select {
-    padding-inline: 9px 22px;
+    min-height: 44px;
+    padding-inline: 8px 18px;
     font-size: 12px;
   }
 
   .selectControl::after {
-    right: 10px;
+    right: 8px;
     width: 6px;
     height: 6px;
   }
 
+  .publicControls .iconButton {
+    width: 44px;
+    height: 44px;
+  }
+
+  .kpiCard {
+    gap: 4px;
+    padding: 11px 12px;
+  }
+
+  .kpiValue {
+    font-size: clamp(22px, 6vw, 26px);
+  }
+
+  .kpiUnit {
+    font-size: clamp(11px, 0.5em, 13px);
+  }
+
+  .kpiDelta {
+    gap: 2px 4px;
+  }
+
+  .dashboardSection {
+    margin-top: 18px;
+  }
+
+  .chartPanel {
+    padding: 12px 12px 8px;
+  }
+
+  .chartHeader {
+    gap: 8px;
+  }
+
+  .chartCanvas {
+    height: clamp(178px, 26svh, 204px);
+  }
+
   .chartSummary {
     max-width: 44%;
+    overflow-wrap: anywhere;
   }
 }
 

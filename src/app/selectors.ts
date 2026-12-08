@@ -175,7 +175,7 @@ export function windowLabel(window: DashboardWindow): string {
 }
 
 export function previousLabel(window: DashboardWindow): string {
-  return window === '24h' ? 'vs previous 24 h' : window === '7d' ? 'vs previous 7 days' : window === '30d' ? 'vs previous 30 days' : '';
+  return window === 'all' ? '' : `vs prior ${window}`;
 }
 
 export function kpisFor(payload: DashboardPayload, scope: ScopeKey): { current: Kpis; previous: Kpis | null } | null {

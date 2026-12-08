@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { BinSize, ChartRow } from '../app/selectors';
 import { exactLamports, formatInteger, formatLamports, formatSolAxis } from '../lib/format';
@@ -109,6 +109,7 @@ export const ChartPanel = memo(function ChartPanel({
   showFailed?: boolean;
   summary: string;
 }) {
+  const [compact, setCompact] = useState(false);
   const max = useMemo(
     () => Math.max(0, ...rows.map((row) => Math.max(row.total, showFailed ? row.failed : 0))),
     [rows, showFailed],
@@ -136,12 +137,17 @@ export const ChartPanel = memo(function ChartPanel({
       </div>
       <div className="chartCanvas">
         {empty ? <p className="chartEmpty">No activity in this window</p> : null}
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          initialDimension={{ width: 320, height: 200 }}
+          onResize={(width) => setCompact(width < 390)}
+        >
           <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
             <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="bucket"
-              ticks={xTicks(rows)}
+              ticks={xTicks(rows, compact ? 4 : 6)}
               tickFormatter={(value) => formatBucket(String(value), size)}
               tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               tickLine={false}
@@ -150,7 +156,7 @@ export const ChartPanel = memo(function ChartPanel({
               minTickGap={12}
             />
             <YAxis
-              width={kind === 'lamports' ? Math.max(48, 18 + 7 * (decimals + 2)) : 44}
+              width={compact ? 'auto' : kind === 'lamports' ? Math.max(48, 18 + 7 * (decimals + 2)) : 44}
               domain={[0, domainTop]}
               ticks={ticks}
               allowDecimals={kind === 'lamports'}
