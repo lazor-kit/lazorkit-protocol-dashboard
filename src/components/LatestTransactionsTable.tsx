@@ -66,18 +66,17 @@ export function LatestTransactionsTable({
   const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   return (
-    <section className="panel" aria-labelledby="latest-title">
+    <section className="panel latestPanel" aria-labelledby="latest-title">
       <SectionHeader
         id="latest-title"
-        eyebrow="Activity"
         title="Latest activity"
-        aside={<span className="mutedText">Newest {filtered.length} with a LazorKit instruction · not limited by the time range</span>}
+        aside={filtered.length > 0 ? <span className="mutedText">Newest {filtered.length} with a LazorKit instruction · all time ranges</span> : undefined}
       />
       {empty ? (
         <EmptyState title={empty.title} body={empty.body} />
       ) : (
         <>
-          <div className="tableWrap">
+          <div className="tableWrap" role="region" aria-label="Recent transactions table" tabIndex={0}>
             <table className="latestTable">
               <thead>
                 <tr>
@@ -89,7 +88,7 @@ export function LatestTransactionsTable({
                   <th scope="col">Signer</th>
                   <th scope="col" className="num">Fee</th>
                   <th scope="col">App</th>
-                  <th scope="col">Tx</th>
+                  <th scope="col">Tx format</th>
                   <th scope="col">Signature</th>
                 </tr>
               </thead>
@@ -113,7 +112,7 @@ export function LatestTransactionsTable({
                     </td>
                     <td>
                       {row.ok ? (
-                        <span className="statusBadge success">✓ ok</span>
+                        <span className="statusBadge success">Success</span>
                       ) : (
                         <span
                           className="statusBadge failed"

@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import type { DashboardWindow } from '../types/dashboard';
 
 const WINDOWS: Array<{ value: DashboardWindow; label: string }> = [
@@ -11,7 +12,8 @@ export function TimeWindowSelector({ window, onChange }: { window: DashboardWind
   return (
     <label className="selectControl">
       <span className="srOnly">Time range</span>
-      <select value={window} onChange={(event) => onChange(event.target.value as DashboardWindow)} aria-label="Time range">
+      <CalendarDays size={16} aria-hidden="true" />
+      <select value={window} onChange={(event) => onChange(event.target.value as DashboardWindow)}>
         {WINDOWS.map((item) => (
           <option key={item.value} value={item.value}>
             {item.label}

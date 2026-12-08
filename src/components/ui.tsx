@@ -79,11 +79,11 @@ export function VersionTag({ version }: { version: 1 | 2 }) {
   );
 }
 
-export function SectionHeader({ eyebrow, title, aside, id }: { eyebrow: string; title: string; aside?: ReactNode; id?: string }) {
+export function SectionHeader({ eyebrow, title, aside, id }: { eyebrow?: string; title: string; aside?: ReactNode; id?: string }) {
   return (
     <div className="panelHeader">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <h2 id={id}>{title}</h2>
       </div>
       {aside ? <div className="panelAside">{aside}</div> : null}
