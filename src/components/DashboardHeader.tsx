@@ -26,20 +26,12 @@ export function DashboardHeader({
   onRefresh: () => void;
 }) {
   return (
-    <>
-      <header className="dashboardHero">
-        <div className="heroArt" aria-hidden="true">
-          <div className="heroOrbit">
-            <div className="heroMark">
-              <img src="/brand/mark-dark.svg" alt="" className="brandLogoDark" width={92} height={92} />
-              <img src="/brand/mark-light.svg" alt="" className="brandLogoLight" width={92} height={92} />
-            </div>
-          </div>
-        </div>
-        <div className="heroContent">
-          <p className="heroContext">Solana <span aria-hidden="true">/</span> Protocol v1</p>
-          <h1>Protocol Dashboard</h1>
-          <p className="dashboardIntro">Explore wallet activity, transactions, and fees for LazorKit on Solana.</p>
+    <header className="dashboardHeader">
+      <div>
+        <h1>Protocol Dashboard</h1>
+        <div className="dashboardMeta">
+          <span>Solana · Protocol v1</span>
+          <span className="headerDivider" aria-hidden="true" />
           <div className="freshnessLine" aria-live="polite">
             {freshness ? (
               <Pill tone={FRESHNESS_TONES[freshness.state]}>{FRESHNESS_LABELS[freshness.state]}</Pill>
@@ -51,24 +43,21 @@ export function DashboardHeader({
             ) : null}
           </div>
         </div>
-      </header>
-      <div className="overviewToolbar">
-        <h2 id="overview-heading" className="sectionTitle">Overview</h2>
-        <div className="publicControls">
-          <ClusterSelector cluster={cluster} onChange={onCluster} />
-          <TimeWindowSelector window={window} onChange={onWindow} />
-          <button
-            className="iconButton"
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            aria-label="Refresh dashboard"
-            title="Refresh dashboard"
-          >
-            <RefreshCw size={16} className={loading ? 'spin' : undefined} aria-hidden="true" />
-          </button>
-        </div>
       </div>
-    </>
+      <div className="publicControls">
+        <ClusterSelector cluster={cluster} onChange={onCluster} />
+        <TimeWindowSelector window={window} onChange={onWindow} />
+        <button
+          className="iconButton"
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          aria-label="Refresh dashboard"
+          title="Refresh dashboard"
+        >
+          <RefreshCw size={16} className={loading ? 'spin' : undefined} aria-hidden="true" />
+        </button>
+      </div>
+    </header>
   );
 }

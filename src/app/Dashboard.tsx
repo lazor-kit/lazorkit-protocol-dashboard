@@ -74,10 +74,7 @@ function LoadingSkeleton() {
       <section className="kpiGrid" aria-hidden="true">
         {Array.from({ length: 4 }, (_, index) => (
           <article className="kpiCard" key={index}>
-            <div className="kpiHeading">
-              <span className="metricIcon skeletonText" />
-              <span className="kpiLabel skeletonText">Loading</span>
-            </div>
+            <span className="kpiLabel skeletonText">Loading</span>
             <strong className="kpiValue skeletonText">000</strong>
             <span className="kpiSub skeletonText">Loading figures</span>
           </article>
