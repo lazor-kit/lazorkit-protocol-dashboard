@@ -1,4 +1,5 @@
-import { memo, useMemo } from 'react';
+import { ChevronDown, Table2 } from 'lucide-react';
+import { memo, useId, useMemo } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { BinSize, ChartRow } from '../app/selectors';
 import { exactLamports, formatInteger, formatLamports, formatSolAxis } from '../lib/format';
@@ -93,6 +94,7 @@ export const ChartPanel = memo(function ChartPanel({
   rows,
   size,
   kind,
+  color,
   variant = 'bar',
   showFailed = false,
   summary,
@@ -102,10 +104,12 @@ export const ChartPanel = memo(function ChartPanel({
   rows: ChartRow[];
   size: BinSize;
   kind: ValueKind;
+  color: string;
   variant?: 'bar' | 'line';
   showFailed?: boolean;
   summary: string;
 }) {
+  const gradientId = useId();
   const max = useMemo(
     () => Math.max(0, ...rows.map((row) => Math.max(row.total, showFailed ? row.failed : 0))),
     [rows, showFailed],
@@ -123,7 +127,7 @@ export const ChartPanel = memo(function ChartPanel({
   const empty = rows.every((row) => row.total === 0);
 
   return (
-    <section className="chartPanel" aria-label={title}>
+    <section className={`chartPanel metric-${color}`} aria-label={title}>
       <div className="chartHeader">
         <div>
           <h3>{title}</h3>
@@ -131,17 +135,17 @@ export const ChartPanel = memo(function ChartPanel({
         </div>
         <span className="chartSummary">{summary}</span>
       </div>
-      {showFailed ? (
-        <ul className="chartLegend" aria-label="Legend">
-          <li><i className="seriesSwatch seriesSwatch-v1" aria-hidden="true" />Total</li>
-          <li><i className="seriesSwatch seriesSwatch-failed seriesSwatch-line" aria-hidden="true" />Failed</li>
-        </ul>
-      ) : null}
       <div className="chartCanvas">
         {empty ? <p className="chartEmpty">No activity in this window</p> : null}
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
           <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
-            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop stopColor="var(--metric-fill)" />
+                <stop offset="100%" stopColor="var(--metric-fill)" stopOpacity={0.48} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
             <XAxis
               dataKey="bucket"
               ticks={xTicks(rows)}
@@ -172,8 +176,8 @@ export const ChartPanel = memo(function ChartPanel({
                 dataKey="plotted"
                 name={title}
                 type="linear"
-                stroke="var(--series-v1)"
-                strokeWidth={1.5}
+                stroke="var(--metric-fill)"
+                strokeWidth={2}
                 dot={data.length === 1 && !empty}
                 isAnimationActive={false}
               />
@@ -181,10 +185,8 @@ export const ChartPanel = memo(function ChartPanel({
               <Bar
                 dataKey="plotted"
                 name={title}
-                fill="var(--series-v1)"
-                stroke="var(--surface)"
-                strokeWidth={1}
-                maxBarSize={24}
+                fill={`url(#${gradientId})`}
+                maxBarSize={26}
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
               />
@@ -204,8 +206,14 @@ export const ChartPanel = memo(function ChartPanel({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      {showFailed ? (
+        <ul className="chartLegend" aria-label="Legend">
+          <li><i className="seriesSwatch seriesSwatch-metric" aria-hidden="true" />Total</li>
+          <li><i className="seriesSwatch seriesSwatch-failed seriesSwatch-line" aria-hidden="true" />Failed</li>
+        </ul>
+      ) : null}
       <details className="chartTable">
-        <summary>Data table</summary>
+        <summary><Table2 size={14} aria-hidden="true" /> Data table <ChevronDown size={13} aria-hidden="true" /></summary>
         <div className="tableWrap">
           <table>
             <thead>

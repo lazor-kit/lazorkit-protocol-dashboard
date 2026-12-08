@@ -7,19 +7,21 @@ const CLUSTER_OPTIONS: Array<{ id: Cluster; label: string }> = [
 
 export function ClusterSelector({ cluster, onChange }: { cluster: Cluster; onChange: (cluster: Cluster) => void }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label="Cluster">
+    <fieldset className="segmented">
+      <legend className="srOnly">Solana network</legend>
       {CLUSTER_OPTIONS.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          role="radio"
-          aria-checked={cluster === option.id}
-          className={cluster === option.id ? 'active' : undefined}
-          onClick={() => onChange(option.id)}
-        >
-          {option.label}
-        </button>
+        <label key={option.id}>
+          <input
+            className="srOnly"
+            type="radio"
+            name="cluster"
+            value={option.id}
+            checked={cluster === option.id}
+            onChange={() => onChange(option.id)}
+          />
+          <span>{option.label}</span>
+        </label>
       ))}
-    </div>
+    </fieldset>
   );
 }

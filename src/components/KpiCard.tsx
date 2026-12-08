@@ -1,44 +1,45 @@
 import type { ReactNode } from 'react';
+import { ArrowDownRight, ArrowUpRight, type LucideIcon } from 'lucide-react';
 import type { Delta } from '../app/selectors';
 
-/** One overview number: the value, an optional "v1 · v2" split, a delta against the previous period, a sub-line. */
 export function KpiCard({
   label,
   value,
+  icon: Icon,
+  color,
   title,
   delta,
   deltaLabel,
-  split,
   sub,
-  loading = false,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
+  icon: LucideIcon;
+  color: string;
   title?: string;
   delta?: Delta | null;
   deltaLabel?: string;
-  split?: ReactNode;
   sub?: ReactNode;
-  loading?: boolean;
 }) {
+  const TrendIcon = delta?.direction === 'up' ? ArrowUpRight : delta?.direction === 'down' ? ArrowDownRight : null;
   return (
-    <article className="kpiCard">
-      <span className="kpiLabel">{label}</span>
-      <strong className={loading ? 'kpiValue skeletonText' : 'kpiValue'} title={title}>
-        {value}
-      </strong>
+    <article className={`kpiCard metric-${color}`}>
+      <div className="kpiHeading">
+        <span className="metricIcon"><Icon size={17} aria-hidden="true" /></span>
+        <span className="kpiLabel">{label}</span>
+      </div>
+      <strong className="kpiValue" title={title}>{value}</strong>
       {delta && delta.direction !== 'none' ? (
         <span className="kpiDelta">
           <span className={`trendValue trend-${delta.direction}`}>
-            {delta.direction === 'up' ? '▲ ' : delta.direction === 'down' ? '▼ ' : ''}
+            {TrendIcon ? <TrendIcon size={13} aria-hidden="true" /> : null}
             {delta.label}
-          </span>{' '}
+          </span>
           {deltaLabel}
         </span>
-      ) : deltaLabel && !delta ? (
+      ) : deltaLabel ? (
         <span className="kpiDelta">{deltaLabel}</span>
       ) : null}
-      {split ? <span className="kpiSplit">{split}</span> : null}
       {sub ? <span className="kpiSub">{sub}</span> : null}
     </article>
   );

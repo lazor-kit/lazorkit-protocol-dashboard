@@ -1,3 +1,4 @@
+import { ChevronDown, Layers3 } from 'lucide-react';
 import type { DashboardPayload } from '../types/dashboard';
 import { ActivityCharts } from '../components/ActivityCharts';
 import { BinaryPanel } from '../components/BinaryPanel';
@@ -6,24 +7,20 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { FreshnessBanner } from '../components/FreshnessBanner';
 import { LatestTransactionsTable } from '../components/LatestTransactionsTable';
-import { OverviewKpis } from '../components/OverviewKpis';
+import { ChainSnapshot, OverviewKpis } from '../components/OverviewKpis';
 import { ProgramCards } from '../components/ProgramCards';
 import { ProgramDetail } from '../components/ProgramDetail';
-import { deploymentNote, isDeployed, visiblePrograms, windowLabel } from './selectors';
+import { deploymentNote, isDeployed, visiblePrograms } from './selectors';
 import type { DashboardView } from './view';
 
 function DataSections({ payload, now, expandAll }: { payload: DashboardPayload; now: number; expandAll: boolean }) {
   const version = '1';
   const inView = visiblePrograms(payload, version);
   const anyDeployed = inView.some(isDeployed);
-  const cluster = payload.cluster === 'mainnet' ? 'Mainnet' : 'Devnet';
   return (
     <>
-      <h2 className="sectionTitle">
-        Overview <span>· {cluster} · {windowLabel(payload.window)}</span>
-      </h2>
       {anyDeployed ? (
-        <OverviewKpis payload={payload} now={now} />
+        <OverviewKpis payload={payload} />
       ) : inView.length > 0 && inView.every((program) => program.deployment.status === 'unknown') ? (
         <EmptyState
           title="Waiting for the first indexer run"
@@ -36,8 +33,8 @@ function DataSections({ payload, now, expandAll }: { payload: DashboardPayload; 
       )}
       {anyDeployed ? (
         <>
-          <h2 className="sectionTitle">Activity over time</h2>
           <ActivityCharts payload={payload} />
+          <ChainSnapshot payload={payload} now={now} />
         </>
       ) : null}
       {anyDeployed ? (
@@ -53,11 +50,13 @@ function DataSections({ payload, now, expandAll }: { payload: DashboardPayload; 
       <details className="technicalDetails" id="on-chain-details" open={expandAll}>
         <summary>
           <div className="technicalSummaryMain">
+            <Layers3 size={19} aria-hidden="true" />
             <span>On-chain details<small>Wallets, sessions, fees, treasury, and deployment history</small></span>
           </div>
           <span className="technicalSummaryAction">
             <span className="showLabel">Show details</span>
             <span className="hideLabel">Hide details</span>
+            <ChevronDown size={16} aria-hidden="true" />
           </span>
         </summary>
         <ProgramCards payload={payload} version={version} now={now} />
@@ -72,11 +71,15 @@ function DataSections({ payload, now, expandAll }: { payload: DashboardPayload; 
 function LoadingSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading dashboard">
-      <section className="kpiGrid">
-        {Array.from({ length: 6 }, (_, index) => (
+      <section className="kpiGrid" aria-hidden="true">
+        {Array.from({ length: 4 }, (_, index) => (
           <article className="kpiCard" key={index}>
-            <span className="kpiLabel skeletonText">Loading</span>
-            <strong className="kpiValue skeletonText">0</strong>
+            <div className="kpiHeading">
+              <span className="metricIcon skeletonText" />
+              <span className="kpiLabel skeletonText">Loading</span>
+            </div>
+            <strong className="kpiValue skeletonText">000</strong>
+            <span className="kpiSub skeletonText">Loading figures</span>
           </article>
         ))}
       </section>

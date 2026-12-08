@@ -1,3 +1,4 @@
+import { Clock3 } from 'lucide-react';
 import { useMemo } from 'react';
 import type { DashboardPayload } from '../types/dashboard';
 import { chartRows, kpisFor, scopeForVersion, type BinSize } from '../app/selectors';
@@ -13,45 +14,54 @@ export function ActivityCharts({ payload }: { payload: DashboardPayload }) {
   const active = useMemo(() => chartRows(payload, 'activeWallets', version), [payload, version]);
   const fees = useMemo(() => chartRows(payload, 'fees', version), [payload, version]);
   const kpis = kpisFor(payload, scopeForVersion(payload.cluster, version))?.current;
-  const rebinned = payload.window === 'all' ? ' (all history re-binned)' : '';
   const sum = (rows: typeof txs.rows, key: 'total' | 'failed') => rows.reduce((total, row) => total + row[key], 0);
 
   return (
-    <section className="chartsGrid" aria-label="Activity over time">
-      <ChartPanel
-        title="Transactions"
-        subtitle={`${PER[txs.size]}${rebinned}; the line is failed transactions`}
-        rows={txs.rows}
-        size={txs.size}
-        kind="count"
-        showFailed
-        summary={`${formatInteger(kpis?.txs ?? sum(txs.rows, 'total'))} total · ${formatInteger(kpis?.txsFailed ?? sum(txs.rows, 'failed'))} failed`}
-      />
-      <ChartPanel
-        title="Wallets created"
-        subtitle={`${PER[created.size]}${rebinned}`}
-        rows={created.rows}
-        size={created.size}
-        kind="count"
-        summary={`${formatInteger(kpis?.walletsCreated ?? sum(created.rows, 'total'))} created`}
-      />
-      <ChartPanel
-        title="Active wallets"
-        subtitle={`Unique wallets per ${active.size === 'hour' ? 'hour' : 'day'} (UTC)`}
-        rows={active.rows}
-        size={active.size}
-        kind="count"
-        variant={payload.window === 'all' ? 'line' : 'bar'}
-        summary={`${formatInteger(kpis?.activeWallets ?? 0)} unique in period`}
-      />
-      <ChartPanel
-        title="Protocol fees"
-        subtitle={`${PER[fees.size]}${rebinned}; SOL paid to treasury shards`}
-        rows={fees.rows}
-        size={fees.size}
-        kind="lamports"
-        summary={formatLamports(kpis?.feeLamports ?? '0')}
-      />
+    <section className="dashboardSection" aria-labelledby="charts-title">
+      <div className="sectionHeading">
+        <h2 className="sectionTitle" id="charts-title">Activity over time</h2>
+        <span className="sectionContext"><Clock3 size={14} aria-hidden="true" /> All times UTC</span>
+      </div>
+      <div className="chartsGrid">
+        <ChartPanel
+          title="Transactions"
+          subtitle={PER[txs.size]}
+          color="violet"
+          rows={txs.rows}
+          size={txs.size}
+          kind="count"
+          showFailed
+          summary={`${formatInteger(kpis?.txs ?? sum(txs.rows, 'total'))} total · ${formatInteger(kpis?.txsFailed ?? sum(txs.rows, 'failed'))} failed`}
+        />
+        <ChartPanel
+          title="Active wallets"
+          subtitle={`Unique wallets ${PER[active.size].toLowerCase()}`}
+          color="blue"
+          rows={active.rows}
+          size={active.size}
+          kind="count"
+          variant={payload.window === 'all' ? 'line' : 'bar'}
+          summary={`${formatInteger(kpis?.activeWallets ?? 0)} unique in period`}
+        />
+        <ChartPanel
+          title="Wallets created"
+          subtitle={PER[created.size]}
+          color="teal"
+          rows={created.rows}
+          size={created.size}
+          kind="count"
+          summary={`${formatInteger(kpis?.walletsCreated ?? sum(created.rows, 'total'))} created`}
+        />
+        <ChartPanel
+          title="Protocol fees"
+          subtitle={`SOL paid to the treasury · ${PER[fees.size].toLowerCase()}`}
+          color="amber"
+          rows={fees.rows}
+          size={fees.size}
+          kind="lamports"
+          summary={formatLamports(kpis?.feeLamports ?? '0')}
+        />
+      </div>
     </section>
   );
 }
